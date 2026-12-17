@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEON DRIVE: WORLD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cyan:#31e7ff;--violet:#9b6cff;--bg:#070b13;--panel:rgba(9,16,29,.88);--muted:#91a4ba}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f3f8ff;font-family:Inter,Arial,sans-serif;overflow:hidden}
+#game{position:fixed;inset:0}canvas{display:block}
+.overlay{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:22px;left:28px;right:28px;display:flex;justify-content:space-between;align-items:center}
+.logo{font:900 20px Orbitron;letter-spacing:2px;text-shadow:0 0 18px #24dfff}.logo span{color:var(--cyan)}
+.pill,.btn{pointer-events:auto;border:1px solid #2b5066;background:#0a1828d9;color:#effaff;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer;transition:.2s}
+.btn:hover,.pill:hover{border-color:var(--cyan);box-shadow:0 0 20px #20dfff35;transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(110deg,#10bad7,#7555ed);border:0;color:white}
+.panel{pointer-events:auto;position:absolute;left:28px;top:100px;width:330px;max-height:calc(100vh - 130px);overflow:auto;background:var(--panel);border:1px solid #24445b;border-radius:18px;padding:20px;backdrop-filter:blur(16px);box-shadow:0 20px 70px #0009}
+h1,h2,h3{font-family:Orbitron;margin:0 0 12px}h1{font-size:24px;line-height:1.35}h2{font-size:16px;color:var(--cyan);letter-spacing:1px}p{color:var(--muted);font-size:13px;line-height:1.5}
+label{display:block;color:#a9bdd1;font-size:11px;text-transform:uppercase;letter-spacing:1px;margin:14px 0 7px}
+input,select{width:100%;background:#08111e;color:white;border:1px solid #294258;border-radius:9px;padding:10px;font:inherit}
+input[type=color]{height:40px;padding:4px}input[type=range]{padding:0;accent-color:var(--cyan)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.choice{padding:10px;border:1px solid #294258;background:#0a1725;border-radius:10px;cursor:pointer;text-align:left;color:#eaf6ff}.choice.active{border-color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan)}
+.right{position:absolute;right:28px;top:100px;width:250px;pointer-events:auto;background:var(--panel);border:1px solid #24445b;border-radius:18px;padding:18px;backdrop-filter:blur(14px)}
+.avatar{height:210px;border-radius:13px;background:radial-gradient(circle at 50% 30%,#234a68,#0a1422 70%);display:flex;align-items:center;justify-content:center;font-size:100px;margin:10px 0}
+.stat{display:flex;justify-content:space-between;color:#a9bdd1;font-size:12px;padding:6px 0;border-bottom:1px solid #203348}
+.bottom{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:9px;pointer-events:auto;flex-wrap:wrap;justify-content:center}
+.hud{position:absolute;bottom:22px;left:25px;background:#071321d9;border:1px solid #25465b;border-radius:12px;padding:12px 16px;font:12px Orbitron;line-height:1.8}
+#notice{position:absolute;top:82px;left:50%;transform:translateX(-50%);color:#c9f8ff;background:#062131df;padding:9px 16px;border:1px solid #23738b;border-radius:10px;font-size:12px;opacity:0;transition:.3s}
+.hidden{display:none!important}.sub{font-size:11px;color:#7f95aa}
+@media(max-width:800px){.panel{left:10px;top:80px;width:min(290px,calc(100vw - 20px));max-height:58vh;padding:14px}.right{right:10px;top:auto;bottom:90px;width:155px;padding:10px}.avatar{height:110px;font-size:60px}.top{left:12px;right:12px}.logo{font-size:14px}.hud{display:none}}
+</style></head>
+<body>
+<div id="game"></div>
+<div class="overlay">
+ <div class="top"><div class="logo">NEON DRIVE <span>: WORLD</span></div><div style="display:flex;gap:8px"><button class="pill" id="fullscreen">⛶ Vollbild</button><button class="pill" id="menuToggle">☰ Menü</button></div></div>
+ <div id="notice"></div>
+ <section class="panel" id="panel">
+  <h1>DEINE WELT.<br><span style="color:var(--cyan)">DEIN DRIVE.</span></h1>
+  <p>Erstelle deinen Look, wähle deinen Wagen und erkunde die Neon-Stadt.</p>
+  <h2>01 / FAHRZEUG</h2>
+  <div class="grid" id="cars"></div>
+  <label>Lackfarbe</label><input id="carColor" type="color" value="#19c9e8">
+  <label>Felgen-Style</label><select id="wheels"><option>Sport</option><option>Classic</option><option>Neon</option></select>
+  <label>Spoiler</label><select id="spoiler"><option>Keiner</option><option>GT Wing</option></select>
+  <h2 style="margin-top:20px">02 / CHARAKTER</h2>
+  <div class="grid" id="characters"></div>
+  <label>Hautfarbe</label><input id="skin" type="color" value="#d49a72">
+  <label>Haarfarbe</label><input id="hair" type="color" value="#24202a">
+  <label>Outfit-Farbe</label><input id="outfit" type="color" value="#725cff">
+  <label>Accessoire</label><select id="accessory"><option>Keine</option><option>Cap</option><option>Brille</option><option>Kopfhörer</option></select>
+  <h2 style="margin-top:20px">03 / WELT</h2>
+  <label>Weltname</label><input id="worldName" value="Neon City" maxlength="24">
+  <label>Tageszeit</label><select id="timeOfDay"><option value="night">Neon-Nacht</option><option value="sunset">Sonnenuntergang</option><option value="day">Tag</option></select>
+  <button class="btn primary" style="width:100%;margin-top:16px" id="createWorld">WELT ERSTELLEN →</button>
+ </section>
+ <aside class="right" id="characterPreview"><h2>DEIN CHARAKTER</h2><div class="avatar" id="avatar">🧍</div><div class="stat"><span>Typ</span><b id="charName">Racer</b></div><div class="stat"><span>Accessoire</span><b id="accName">Keine</b></div><p class="sub">Vorschau deines ausgewählten Looks</p></aside>
+ <div class="hud"><div>WASD / PFEILTASTEN · FAHREN</div><div>LEERTASTE · BREMSEN</div><div id="speed">000 KM/H</div></div>
+ <div class="bottom"><button class="btn" id="reset">↺ Zurücksetzen</button><button class="btn primary" id="drive">LOSFAHREN</button></div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const mount=document.querySelector('#game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d1a);scene.fog=new THREE.Fog(0x080d1a,45,190);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);camera.position.set(0,7,13);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x9ccfff,0x151020,2));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-20,35,15);sun.castShadow=true;scene.add(sun);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshStandardMaterial({color:0x111a28,roughness:.92}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const roadMat=new THREE.MeshStandardMaterial({color:0x171d29,roughness:.9});function road(x,z,w,d){let m=new THREE.Mesh(new THREE.BoxGeometry(w,.08,d),roadMat);m.position.set(x,.04,z);scene.add(m)}
+road(0,.1,18,500);road(0,0,500,18);
+const lineMat=new THREE.MeshBasicMaterial({color:0x42dfff});for(let z=-240;z<250;z+=12){let l=new THREE.Mesh(new THREE.BoxGeometry(.16,.03,5),lineMat);l.position.set(0,.11,z);scene.add(l)}
+for(let x=-8;x<=8;x+=16){let edge=new THREE.Mesh(new THREE.BoxGeometry(.12,.04,500),new THREE.MeshBasicMaterial({color:0x9c6cff}));edge.position.set(x,.1,0);scene.add(edge)}
+// City blocks and glowing windows
+for(let x=-90;x<=90;x+=18)for(let z=-100;z<=100;z+=22){if(Math.abs(x)<14||Math.abs(z)<14)continue;let h=8+Math.random()*32,w=7+Math.random()*5;let b=new THREE.Mesh(new THREE.BoxGeometry(w,h,9),new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(.58+Math.random()*.15,.35,.13),metalness:.25,roughness:.65}));b.position.set(x,h/2,z);b.castShadow=true;scene.add(b);for(let y=2;y<h-1;y+=3)for(let sx=-w/2+1;sx<w/2;sx+=2){let win=new THREE.Mesh(new THREE.BoxGeometry(.7,1,.08),new THREE.MeshBasicMaterial({color:Math.random()>.35?0x24cce8:0x9a6cff}));win.position.set(x+sx,y,z+4.56);scene.add(win)}}
+const carGroup=new THREE.Group();scene.add(carGroup);let carBody, wheels=[];
+function buildCar(color=0x19c9e8,type=0){carGroup.clear();wheels=[];const paint=new THREE.MeshStandardMaterial({color,metalness:.72,roughness:.24});const dark=new THREE.MeshStandardMaterial({color:0x101827,metalness:.4,roughness:.35});const glass=new THREE.MeshStandardMaterial({color:0x122b42,metalness:.55,roughness:.15});let body=new THREE.Mesh(new THREE.BoxGeometry(2.2,.65,4.2),paint);body.position.y=.8;body.castShadow=true;carGroup.add(body);let cabin=new THREE.Mesh(new THREE.BoxGeometry(1.65,.7,1.9),glass);cabin.position.set(0,1.42,-.25);carGroup.add(cabin);let hood=new THREE.Mesh(new THREE.BoxGeometry(2.05,.22,1.1),paint);hood.position.set(0,1.13,1.3);carGroup.add(hood);
+for(let x of [-1.12,1.12])for(let z of [-1.35,1.35]){let tire=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,20),dark);tire.rotation.z=Math.PI/2;tire.position.set(x,.48,z);carGroup.add(tire);wheels.push(tire);let hub=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.27,16),new THREE.MeshStandardMaterial({color:0x9ba9b9,metalness:.8}));hub.rotation.z=Math.PI/2;hub.position.copy(tire.position);carGroup.add(hub)}
+let lights=new THREE.Mesh(new THREE.BoxGeometry(1.6,.12,.08),new THREE.MeshBasicMaterial({color:0x8beeff}));lights.position.set(0,.85,2.13);carGroup.add(lights);
+if(type===1){let s=new THREE.Mesh(new THREE.BoxGeometry(2.4,.12,.35),dark);s.position.set(0,1.55,-1.85);carGroup.add(s)}if(type===2){let roof=new THREE.Mesh(new THREE.BoxGeometry(1.9,.45,1.8),paint);roof.position.y=1.35;carGroup.add(roof)}
+carBody=body}
+buildCar();
+const avatarMesh=new THREE.Group();scene.add(avatarMesh);const skinMat=new THREE.MeshStandardMaterial({color:0xd49a72}),clothMat=new THREE.MeshStandardMaterial({color:0x725cff}),hairMat=new THREE.MeshStandardMaterial({color:0x24202a});
+let head=new THREE.Mesh(new THREE.SphereGeometry(.28,18,14),skinMat);head.position.set(0,1.9,0);avatarMesh.add(head);let torso=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.65,5,10),clothMat);torso.position.y=1.15;avatarMesh.add(torso);for(let x of [-.16,.16]){let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.55,4,8),new THREE.MeshStandardMaterial({color:0x202c42}));leg.position.set(x,.48,0);avatarMesh.add(leg)}let hair=new THREE.Mesh(new THREE.SphereGeometry(.29,16,8,0,Math.PI*2,0,Math.PI/2),hairMat);hair.position.set(0,2.02,0);avatarMesh.add(hair);avatarMesh.position.set(3,0,1);
+const carOptions=[['Vortex GT','Sport'],['Apex X','Supercar'],['Titan SUV','SUV'],['Retro 86','Classic'],['Rally RX','Rally'],['Volt E','Electric']];
+let selectedCar=0;const cars=document.querySelector('#cars');carOptions.forEach((c,i)=>{let b=document.createElement('button');b.className='choice'+(!i?' active':'');b.innerHTML=`<b>${c[0]}</b><div class="sub">${c[1]}</div>`;b.onclick=()=>{selectedCar=i;[...cars.children].forEach(x=>x.classList.remove('active'));b.classList.add('active');buildCar(new THREE.Color(document.querySelector('#carColor').value).getHex(),i%3);toast(c[0]+' ausgewählt')};cars.appendChild(b)});
+let charTypes=['Racer','Street','Pro'];let selectedChar=0;let chars=document.querySelector('#characters');charTypes.forEach((n,i)=>{let b=document.createElement('button');b.className='choice'+(!i?' active':'');b.textContent=n;b.onclick=()=>{selectedChar=i;[...chars.children].forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelector('#charName').textContent=n;document.querySelector('#avatar').textContent=['🧍','🕶️','🏁'][i]};chars.appendChild(b)});
+function colorUpdate(){skinMat.color.set(document.querySelector('#skin').value);hairMat.color.set(document.querySelector('#hair').value);clothMat.color.set(document.querySelector('#outfit').value);buildCar(new THREE.Color(document.querySelector('#carColor').value).getHex(),selectedCar%3)}
+['skin','hair','outfit','carColor'].forEach(id=>document.getElementById(id).addEventListener('input',colorUpdate));
+document.querySelector('#accessory').onchange=e=>document.querySelector('#accName').textContent=e.target.value;
+document.querySelector('#timeOfDay').onchange=e=>{let v=e.target.value;scene.background=new THREE.Color(v==='day'?0x79a9d2:v==='sunset'?0x713e61:0x080d1a);scene.fog.color.copy(scene.background)};
+let keys={},speed=0,angle=0,driving=false;addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function toast(t){let n=document.querySelector('#notice');n.textContent=t;n.style.opacity=1;clearTimeout(window.nt);window.nt=setTimeout(()=>n.style.opacity=0,1800)}
+document.querySelector('#createWorld').onclick=()=>{toast('Welt „'+document.querySelector('#worldName').value+'“ erstellt! Viel Spaß!');document.querySelector('#panel').classList.add('hidden');driving=true};
+document.querySelector('#drive').onclick=()=>{document.querySelector('#panel').classList.add('hidden');driving=true;toast('Los geht’s! WASD zum Fahren.')};
+document.querySelector('#menuToggle').onclick=()=>document.querySelector('#panel').classList.toggle('hidden');
+document.querySelector('#fullscreen').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
+document.querySelector('#reset').onclick=()=>{carGroup.position.set(0,0,0);carGroup.rotation.y=0;speed=0;driving=false;document.querySelector('#panel').classList.remove('hidden');toast('Zurück im Editor')};
+document.querySelector('#wheels').onchange=()=>toast('Felgen-Style: '+document.querySelector('#wheels').value);
+document.querySelector('#spoiler').onchange=()=>{buildCar(new THREE.Color(document.querySelector('#carColor').value).getHex(),document.querySelector('#spoiler').value==='GT Wing'?1:0);toast('Tuning aktualisiert')};
+let last=performance.now();function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;
+if(driving){if(keys.w||keys.arrowup)speed=Math.min(speed+16*dt,42);else if(keys.s||keys.arrowdown)speed=Math.max(speed-24*dt,-10);else speed*=.985;if(keys[' '])speed*=.92;if(keys.a||keys.arrowleft)angle+=2.1*dt*(speed>=0?1:-1);if(keys.d||keys.arrowright)angle-=2.1*dt*(speed>=0?1:-1);carGroup.rotation.y=angle;carGroup.position.x-=Math.sin(angle)*speed*dt;carGroup.position.z-=Math.cos(angle)*speed*dt;carGroup.position.x=THREE.MathUtils.clamp(carGroup.position.x,-220,220);carGroup.position.z=THREE.MathUtils.clamp(carGroup.position.z,-220,220)}
+let behind=new THREE.Vector3(Math.sin(angle)*10,5.5,Math.cos(angle)*10);camera.position.lerp(carGroup.position.clone().add(behind),.06);camera.lookAt(carGroup.position.x,1,carGroup.position.z);document.querySelector('#speed').textContent=String(Math.round(Math.abs(speed)*3.6)).padStart(3,'0')+' KM/H';renderer.render(scene,camera)}
+requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
